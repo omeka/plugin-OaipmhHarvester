@@ -1,7 +1,6 @@
-OAI-PMH Harvester
-=================
+# OAI-PMH Harvester
 
-The __OAI-PMH Harvester plugin__ imports records from OAI-PMH data providers.
+The OAI-PMH Harvester plugin imports records from OAI-PMH data providers.
 
 Some online repositories expose their metadata through the [Open Archives
 Initiative Protocol for Metadata Harvesting](http://www.openarchives.org/pmh/)
@@ -18,79 +17,17 @@ Lite is a standard for describing works of art and material culture. Very few
 repositories expose CDWA Lite, but the standard is getting more and more
 popular.
 
-Omeka has plans to translate more metadata formats, such as
-[MARCXML](http://www.loc.gov/standards/marcxml/),
-[METS](http://www.loc.gov/standards/mets/), and [RFC
-1807](http://www.ietf.org/rfc/rfc1807.txt).
+See the [OAI-PMH Harvester page in the Omeka Classic user manual](https://omeka.org/classic/docs/Plugins/OaipmhHarvester) for user documentation.
 
-Configuration
--------------
+## Copyright
 
-* __Path to PHP-CLI__: Path to your server's PHP-CLI command. The PHP version
-  must correspond to normal Omeka requirements. Some web hosts use PHP 4.x for
-  their default PHP-CLI, but many provide an alternative path to a PHP-CLI
-  5 binary. Check with your web host for more information.
-* __Memory Limit__: Set a memory limit to avoid memory allocation errors during
-  harvesting. We recommend that you choose a high memory limit. Examples
-  include 128M, 1G, and -1. The available options are K (for Kilobytes), M (for
-  Megabytes) and G (for Gigabytes). Anything else assumes bytes. Set to -1 for
-  an infinite limit. Be advised that many web hosts set a maximum memory limit,
-  so this setting may be ignored if it exceeds the maximum allowable limit.
-  Check with your web host for more information.
+Copyright © 2016-present [Corporation for Digital Scholarship](https://digitalscholar.org),
+2009-2016 [Roy Rosenzweig Center for History and New Media](https://rrchnm.org)
 
-Upgrading
----------
+The Corporation for Digital Scholarship distributes the Omeka source code under the GNU General Public License, version 3 (GPLv3). The full text of this license is given in the license file.
 
-The data stored by the harvester plugin has changed between versions, so when
-upgrading, it is necessary to uninstall the old version of the plugin first.
-This will remove data stored by the harvester, but the harvested items
-themselves will remain.
+The Omeka name is a registered trademark of the Corporation for Digital Scholarship.
 
-To upgrade the plugin:
+Third-party copyright in this distribution is noted where applicable.
 
-* Uninstall the old version of the OAI-PMH Harvester plugin from the admin panel.
-* Replace the OaipmhHarvester directory with the updated version.
-* Install the now-updated OAI-PMH Harvester plugin from the admin panel.
-
-Instructions
-------------
-
-### Performing a harvest
-
-* Go to Admin > "OAI-PMH Harvester"
-* Enter an OAI-PMH base URL, click "View Sets"
-* Select a set and the metadata prefix to harvest, click "Go"
-* The harvest process runs in the background and may take a while
-* Go to the harvest's "Status" page to check the progress
-* If you encounter errors, submit the base URL and status messages to the Omeka forums
-
-### Re-harvesting and updating 
-The harvester includes the ability to make multiple successive harvests from
-a single repository, keeping in sync with changes to that repository.
-
-After a repository or set has been successfully harvested, a "Re-harvest"
-button will be added to its entry on the Admin > OAI-PMH Harvester page.
-Clicking this button will harvest from that repository again using all the same
-settings, adding new items and updating previously-harvested items as
-necessary.
-
-Manually specifying the exact same harvest to be run again (same base URL, set,
-and metadata prefix) will result in the same behavior.
-
-### Aborting a harvest 
-A harvest in progress can be aborted by clicking the "Kill Process" button in
-the harvest's entry on the Admin > OAI-PMH Harvester page.  The harvest will
-immediately be aborted.  Alternatively, the PID of the background process is
-displayed for currently-running harvests, and this can be used to manually kill
-or pause the process.
-
-### Duplicate items 
-Duplicate items (multiple Omeka items corresponding to the same repository
-record) can be created if an item in a repository is a member of several
-OAI-PMH sets.  This will also occur if a repository is harvested using more
-than one metadata prefix.  In this case, the duplicate items are idependent,
-and changes to one will not propagate to the others.
-
-However, the duplicate items, if any, can be accessed from the admin item show
-page.  If an item has duplicates, they will be shown in an infobox on the
-right-hand side of the page titled "Duplicate Harvested Items."
+All rights not expressly granted are reserved.

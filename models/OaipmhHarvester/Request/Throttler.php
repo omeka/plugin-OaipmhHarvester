@@ -10,12 +10,17 @@ class OaipmhHarvester_Request_Throttler
     /**
      * @var array
      */
-    private $_options = array();
-    
+    private $_options = [];
+
     /**
      * @var OaipmhHarvester_Request
      */
     private $_request;
+
+    /**
+     * @var Zend_Session_Namespace
+     */
+    private $_session;
 
     /**
      * Constructor
@@ -24,13 +29,13 @@ class OaipmhHarvester_Request_Throttler
      * @param array $options Currently includes 'wait', which is the required
      * wait time (in seconds) between requests.
      */
-    public function __construct($request, $options = array())
+    public function __construct($request, $options = [])
     {
         $this->_request = $request;
         $this->_options = $options;
         $this->_session = new Zend_Session_Namespace('OaipmhHarvester_Request_Throttler');
         if (!isset($this->_session->requests)) {
-            $this->_session->requests = array();
+            $this->_session->requests = [];
         }
     }
 
@@ -52,7 +57,7 @@ class OaipmhHarvester_Request_Throttler
             );
         }
         $this->_storeRequestTime($m);
-        return call_user_func_array(array($this->_request, $m), $a);                
+        return call_user_func_array([$this->_request, $m], $a);
     }
 
     /**
@@ -68,7 +73,7 @@ class OaipmhHarvester_Request_Throttler
         if (!array_key_exists($m, $this->_session->requests)) {
             return false;
         }
-        $lastRequest = $this->_session->requests[$m];        
+        $lastRequest = $this->_session->requests[$m];
         if (!$lastRequest) {
             return false;
         }

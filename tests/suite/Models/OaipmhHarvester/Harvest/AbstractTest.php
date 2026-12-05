@@ -23,11 +23,11 @@ class OaipmhHarvester_Harvest_AbstractTest extends OaipmhHarvester_Test_AppTestC
         $harvester->harvest();
         $this->assertTrue($harvest->exists());
         $this->assertEquals(
-            OaipmhHarvester_Harvest::STATUS_COMPLETED, 
+            OaipmhHarvester_Harvest::STATUS_COMPLETED,
             $harvest->status
         );
         $this->assertGreaterThan(
-            $defaultItemCount, 
+            $defaultItemCount,
             $this->db->fetchOne("select count(*) from {$this->db->Item}")
         );
 
@@ -49,7 +49,7 @@ class OaipmhHarvester_Harvest_AbstractTest extends OaipmhHarvester_Test_AppTestC
     public function testRecordExists()
     {
         $record = new OaipmhHarvester_Record();
-        $item = insert_item(array('public' => true));
+        $item = insert_item(['public' => true]);
         $harvest = new OaipmhHarvester_Harvest();
         $record->item_id = $item->id;
         $record->identifier = 'foo-bar';
@@ -67,6 +67,6 @@ class OaipmhHarvester_Harvest_AbstractTest extends OaipmhHarvester_Test_AppTestC
         $harvester = new OaipmhHarvester_Harvest_OaiDc($harvest);
         $harvester->harvest();
         $item = $this->db->getTable('Item')->find($record->item_id);
-        $this->assertEquals("Record Title", metadata($item, array('Dublin Core', 'Title')));
+        $this->assertEquals("Record Title", metadata($item, ['Dublin Core', 'Title']));
     }
 }

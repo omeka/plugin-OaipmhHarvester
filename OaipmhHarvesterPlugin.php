@@ -9,12 +9,12 @@
 
 
 /** Path to plugin directory */
-defined('OAIPMH_HARVESTER_PLUGIN_DIRECTORY') 
+defined('OAIPMH_HARVESTER_PLUGIN_DIRECTORY')
     or define('OAIPMH_HARVESTER_PLUGIN_DIRECTORY', dirname(__FILE__));
 
 /** Path to plugin maps directory */
-defined('OAIPMH_HARVESTER_MAPS_DIRECTORY') 
-    or define('OAIPMH_HARVESTER_MAPS_DIRECTORY', OAIPMH_HARVESTER_PLUGIN_DIRECTORY 
+defined('OAIPMH_HARVESTER_MAPS_DIRECTORY')
+    or define('OAIPMH_HARVESTER_MAPS_DIRECTORY', OAIPMH_HARVESTER_PLUGIN_DIRECTORY
                                         . '/models/OaipmhHarvester/Harvest');
 
 require_once dirname(__FILE__) . '/functions.php';
@@ -24,28 +24,30 @@ require_once dirname(__FILE__) . '/functions.php';
  */
 class OaipmhHarvesterPlugin extends Omeka_Plugin_AbstractPlugin
 {
-    
+
     /**
      * @var array Hooks for the plugin.
      */
-    protected $_hooks = array('install', 
-                              'uninstall',
-                              'upgrade',
-                              'define_acl', 
-                              'admin_append_to_plugin_uninstall_message', 
-                              'before_delete_item',
-                              'admin_items_show_sidebar',
-                              'items_browse_sql');
+    protected $_hooks = [
+        'install',
+        'uninstall',
+        'upgrade',
+        'define_acl',
+        'admin_append_to_plugin_uninstall_message',
+        'before_delete_item',
+        'admin_items_show_sidebar',
+        'items_browse_sql',
+    ];
 
     /**
      * @var array Filters for the plugin.
      */
-    protected $_filters = array('admin_navigation_main');
+    protected $_filters = ['admin_navigation_main'];
 
     /**
      * @var array Options and their default values.
      */
-    protected $_options = array();
+    protected $_options = [];
 
     /**
      * Install the plugin.
@@ -108,20 +110,20 @@ class OaipmhHarvesterPlugin extends Omeka_Plugin_AbstractPlugin
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
         $db->query($sql);
     }
-    
+
     /**
      * Uninstall the plugin.
      */
     public function hookUninstall()
     {
         $db = $this->_db;
-        
-        // drop the tables        
+
+        // drop the tables
         $sql = "DROP TABLE IF EXISTS `{$db->prefix}oaipmh_harvester_harvests`;";
         $db->query($sql);
         $sql = "DROP TABLE IF EXISTS `{$db->prefix}oaipmh_harvester_records`;";
         $db->query($sql);
-        
+
         $this->_uninstallOptions();
     }
 
@@ -157,7 +159,7 @@ SQL;
         $acl = $args['acl']; // get the Zend_Acl
         $acl->addResource('OaipmhHarvester_Index');
     }
-    
+
     /**
      * Specify plugin uninstall message
      *
@@ -169,7 +171,7 @@ SQL;
         harvests, you will lose all harvest-specific metadata and the ability to
         re-harvest.</p>';
     }
-    
+
     /**
     * Appended to admin item show pages.
     *
@@ -180,7 +182,7 @@ SQL;
         $item = $args['item'];
         echo $this->_expose_duplicates($item);
     }
-    
+
     /**
      * Returns a view of any duplicate harvested records for an item
      *
@@ -192,16 +194,16 @@ SQL;
             return;
         }
         $items = get_db()->getTable('Item')->findBy(
-            array(
+            [
                 'oaipmh_harvester_duplicate_items' => $item->id,
-            )
+            ]
         );
         if (!count($items)) {
             return '';
         }
-        return get_view()->partial('index/_duplicates.php', array('items' => $items));
+        return get_view()->partial('index/_duplicates.php', ['items' => $items]);
     }
-    
+
     /**
      * Deletes harvester record associated with a deleted item.
      *
@@ -219,7 +221,7 @@ SQL;
             release_object($record);
         }
     }
-    
+
     /**
      * Hooks into item_browse_sql to return items in a particular oaipmh record.
      *
@@ -230,7 +232,7 @@ SQL;
         $db = $this->_db;
         $select = $args['select'];
         $params = $args['params'];
-        
+
         // Filter based on duplicates of a given oaipmh record.
         $dupKey = 'oaipmh_harvester_duplicate_items';
         if (array_key_exists($dupKey, $params)) {
@@ -247,7 +249,7 @@ SQL;
             );
         }
     }
-    
+
     /**
      * Add the OAI-PMH Harvester link to the admin main navigation.
      * 
@@ -255,14 +257,14 @@ SQL;
      * @return array Filtered navigation array.
      */
     public function filterAdminNavigationMain($nav)
-    {            
-        $nav[] = array(
+    {
+        $nav[] = [
             'label' => __('OAI-PMH Harvester'),
             'uri' => url('oaipmh-harvester'),
             'resource' => 'OaipmhHarvester_Index',
             'privilege' => 'index',
             'class' => 'nav-oai-pmh-harvester'
-        );       
+        ];
         return $nav;
     }
 }

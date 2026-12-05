@@ -1,16 +1,5 @@
 <?php
-/**
- * Admin index view.
- * 
- * @package OaipmhHarvester
- * @subpackage Views
- * @copyright Copyright (c) 2009-2011 Roy Rosenzweig Center for History and New Media
- * @license http://www.gnu.org/licenses/gpl-3.0.txt
- */
-
-$head = array('title'      => 'OAI-PMH Harvester',
-              'body_class' => 'primary oaipmh-harvester');
-echo head($head);
+echo head(['title' => 'OAI-PMH Harvester', 'body_class' => 'primary oaipmh-harvester']);
 ?>
 <style type="text/css">
 .base-url, .harvest-status {
@@ -83,4 +72,4 @@ echo head($head);
     <?php endif; ?>
     </div>
 </div>
-<?php echo foot(); ?>
+<?php echo foot();

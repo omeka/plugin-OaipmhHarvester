@@ -5,29 +5,29 @@ class OaipmhHarvester_HooksTest extends OaipmhHarvester_Test_AppTestCase
 
     public function setUp()
     {
-        parent::setUp();        
+        parent::setUp();
         $this->dbHelper = new Omeka_Test_Helper_Db($this->db->getAdapter(), $this->db->prefix);
     }
 
     public static function aclProvider()
     {
-        return array(
-            array('super', 'OaipmhHarvester_Index', 'index', true),
-            array('super', 'OaipmhHarvester_Index', 'sets', true),
-            array('super', 'OaipmhHarvester_Index', 'status', true),
-            array('super', 'OaipmhHarvester_Index', 'delete', true),
-            array('admin', 'OaipmhHarvester_Index', 'index', true),
-            array('admin', 'OaipmhHarvester_Index', 'sets', true),
-            array('admin', 'OaipmhHarvester_Index', 'status', true),
-            array('admin', 'OaipmhHarvester_Index', 'delete', true),
-        );
+        return [
+            ['super', 'OaipmhHarvester_Index', 'index', true],
+            ['super', 'OaipmhHarvester_Index', 'sets', true],
+            ['super', 'OaipmhHarvester_Index', 'status', true],
+            ['super', 'OaipmhHarvester_Index', 'delete', true],
+            ['admin', 'OaipmhHarvester_Index', 'index', true],
+            ['admin', 'OaipmhHarvester_Index', 'sets', true],
+            ['admin', 'OaipmhHarvester_Index', 'status', true],
+            ['admin', 'OaipmhHarvester_Index', 'delete', true],
+        ];
     }
 
     public function testDefineAcl()
     {
         $ruleSet = self::aclProvider();
         foreach ($ruleSet as $rule) {
-            list($role, $resource, $priv, $allowed) = $rule;
+            [$role, $resource, $priv, $allowed] = $rule;
             $this->assertEquals(
                 $allowed,
                 $this->acl->isAllowed($role, $resource, $priv)
@@ -37,10 +37,10 @@ class OaipmhHarvester_HooksTest extends OaipmhHarvester_Test_AppTestCase
 
     public function testInstall()
     {
-        $tables = array(
+        $tables = [
             $this->db->OaipmhHarvester_Record,
             $this->db->OaipmhHarvester_Harvest,
-        );
+        ];
         foreach ($tables as $table) {
             $this->assertTrue($this->dbHelper->tableExists($table));
         }
@@ -48,10 +48,10 @@ class OaipmhHarvester_HooksTest extends OaipmhHarvester_Test_AppTestCase
 
     public function testUninstall()
     {
-        $tables = array(
+        $tables = [
             $this->db->OaipmhHarvester_Record,
             $this->db->OaipmhHarvester_Harvest,
-        );
+        ];
         $loader = Zend_Registry::get('plugin_loader');
         $installer = new Omeka_Plugin_Installer(
             $this->pluginbroker,
@@ -77,7 +77,7 @@ class OaipmhHarvester_HooksTest extends OaipmhHarvester_Test_AppTestCase
         release_object($item);
         release_object($record);
         $this->assertEquals(
-            0, 
+            0,
             $table->count()
         );
     }
@@ -91,20 +91,20 @@ class OaipmhHarvester_HooksTest extends OaipmhHarvester_Test_AppTestCase
         $identifier = 'my-fake-id';
         $datestamp = '2011-07-24';
         $harvestId = 10000;
-        foreach (array($orig, $dup1, $dup2) as $item) {
+        foreach ([$orig, $dup1, $dup2] as $item) {
             $record = new OaipmhHarvester_Record();
-            $record->setArray(array(
+            $record->setArray([
                 'identifier' => $identifier,
                 'item_id' => $item->id,
                 'datestamp' => $datestamp,
                 'harvest_id' => $harvestId,
-            ));
+            ]);
             $record->save();
         }
         $this->dispatch('/items/show/' . $orig->id);
         $this->assertQuery('div#harvester-duplicates');
         $this->assertQueryCount(
-            'div#harvester-duplicates li', 
+            'div#harvester-duplicates li',
             2,
             "Should be 2 duplicates of this item."
         );

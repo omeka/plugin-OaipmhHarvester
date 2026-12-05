@@ -20,7 +20,7 @@ class OaipmhHarvester_Harvest extends Omeka_Record_AbstractRecord
     const STATUS_ERROR       = 'error';
     const STATUS_DELETED     = 'deleted';
     const STATUS_KILLED      = 'killed';
-    
+
     public $id;
     public $collection_id;
     public $base_url;
@@ -37,7 +37,7 @@ class OaipmhHarvester_Harvest extends Omeka_Record_AbstractRecord
 
     private $_request;
 
-    public function setRequest(OaipmhHarvester_Request $request = null)
+    public function setRequest(?OaipmhHarvester_Request $request = null)
     {
         if ($request === null) {
             $request = new OaipmhHarvester_Request();
@@ -65,17 +65,17 @@ class OaipmhHarvester_Harvest extends Omeka_Record_AbstractRecord
 
     public function listRecords()
     {
-        $query = array();
+        $query = [];
         $resumptionToken = $this->resumption_token;
         if ($resumptionToken) {
-            // Harvest a list reissue. 
+            // Harvest a list reissue.
             $query['resumptionToken'] = $resumptionToken;
-        } 
+        }
         else {
             if ($this->set_spec) {
                 // Harvest a set.
                 $query['set'] = $this->set_spec;
-            } 
+            }
             $query['metadataPrefix'] = $this->metadata_prefix;
 
             // Perform date-selective harvesting if a "from" date is
@@ -86,7 +86,7 @@ class OaipmhHarvester_Harvest extends Omeka_Record_AbstractRecord
                 $this->addStatusMessage("Resuming harvest from $oaiDate.");
             }
         }
-        
+
         $client = $this->getRequest();
         $client->setBaseUrl($this->base_url);
         $response = $client->listRecords($query);
@@ -98,7 +98,7 @@ class OaipmhHarvester_Harvest extends Omeka_Record_AbstractRecord
                 $this->addStatusMessage($response['error']['code'] . ': '
                     . $response['error']['message']);
             }
-        } 
+        }
         return $response;
     }
 
@@ -109,23 +109,23 @@ class OaipmhHarvester_Harvest extends Omeka_Record_AbstractRecord
         }
         $date = $this->_getCurrentDateTime();
         $messageCodeText = $this->_getMessageCodeText($messageCode);
-        
+
         $this->status_messages .= "$delimiter$messageCodeText: $message ($date)";
         $this->save();
     }
 
     protected function _validate()
     {
-        $validators = array(
+        $validators = [
             'base_url' => new Omeka_Validate_Uri(),
             'metadata_prefix' => new Zend_Validate_InArray(
-                array(
+                [
                     'oai_dc',
                     'cdwalite',
                     'mets',
-                )
+                ]
             ),
-        );
+        ];
         foreach ($validators as $column => $validator) {
             if (!$validator->isValid($this->$column)) {
                 $this->addError($column, join(', ', $validator->getMessages()));
@@ -152,7 +152,7 @@ class OaipmhHarvester_Harvest extends Omeka_Record_AbstractRecord
         }
         return $messageCodeText;
     }
-    
+
     /**
      * Converts the given MySQL datetime to an OAI datestamp, for
      * sending dates in OAI-PMH requests.
@@ -164,7 +164,7 @@ class OaipmhHarvester_Harvest extends Omeka_Record_AbstractRecord
     {
         return gmdate(OaipmhHarvester_Harvest_Abstract::OAI_DATE_FORMAT, strtotime($datestamp));
     }
-    
+
     /**
      * Return the current, formatted date.
      * 

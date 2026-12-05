@@ -22,7 +22,7 @@ class OaipmhHarvester_Request
      *
      * @param string $baseUrl
      */
-    public function __construct($baseUrl = null) 
+    public function __construct($baseUrl = null)
     {
         if ($baseUrl) {
             $this->setBaseUrl($baseUrl);
@@ -42,10 +42,10 @@ class OaipmhHarvester_Request
      */
     public function listMetadataFormats()
     {
-        $xml = $this->_makeRequest(array(
+        $xml = $this->_makeRequest([
             'verb' => 'ListMetadataFormats',
-        ));
-        $formats = array();
+        ]);
+        $formats = [];
         foreach ($xml->ListMetadataFormats->metadataFormat as $format) {
             $prefix = trim((string)$format->metadataPrefix);
             $schema = trim((string)$format->schema);
@@ -74,13 +74,13 @@ class OaipmhHarvester_Request
      * @param array $query Args may include: metadataPrefix, set, 
      * resumptionToken, from.
      */
-    public function listRecords(array $query = array())
+    public function listRecords(array $query = [])
     {
         $query['verb'] = 'ListRecords';
         $xml = $this->_makeRequest($query);
-        $response = array(
+        $response = [
             'records' => $xml->ListRecords->record,
-        );
+        ];
         if ($error = $this->_getError($xml)) {
             $response['error'] = $error;
         }
@@ -99,26 +99,26 @@ class OaipmhHarvester_Request
      */
     public function listSets($resumptionToken = null)
     {
-        $query = array(
+        $query = [
             'verb' => 'ListSets',
-        );
+        ];
         if ($resumptionToken) {
             $query['resumptionToken'] = $resumptionToken;
         }
 
-        $retVal = array();
+        $retVal = [];
         try {
             $xml = $this->_makeRequest($query);
-        
-            // Handle returned errors, such as "noSetHierarchy". For a data 
-            // provider that has no set hierarchy, see: 
+
+            // Handle returned errors, such as "noSetHierarchy". For a data
+            // provider that has no set hierarchy, see:
             // http://solarphysics.livingreviews.org/register/oai
             if ($error = $this->_getError($xml)) {
                 $retVal['error'] = $error;
-                if ($error['code'] == 
+                if ($error['code'] ==
                         OaipmhHarvester_Request::ERROR_CODE_NO_SET_HIERARCHY
                 ) {
-                    $sets = array();
+                    $sets = [];
                 }
             } else {
                 $sets = $xml->ListSets->set;
@@ -129,7 +129,7 @@ class OaipmhHarvester_Request
         } catch(Exception $e) {
             // If we're here, the provider didn't even respond with valid XML.
             // Try to continue with no sets.
-            $sets = array();
+            $sets = [];
         }
 
         $retVal['sets'] = $sets;
@@ -144,19 +144,19 @@ class OaipmhHarvester_Request
         return $this->_client;
     }
 
-    public function setClient(Zend_Http_Client $client = null)
+    public function setClient(?Zend_Http_Client $client = null)
     {
         if ($client === null) {
             $client = new Omeka_Http_Client();
-        }        
+        }
         $this->_client = $client;
     }
 
     private function _getError($xml)
     {
-        $error = array();
+        $error = [];
         if ($xml->error) {
-            $error['message'] = (string)$xml->error;   
+            $error['message'] = (string)$xml->error;
             $error['code'] = $xml->error->attributes()->code;
         }
         return $error;
@@ -167,10 +167,10 @@ class OaipmhHarvester_Request
         $client = $this->getClient();
         $client->setUri($this->_baseUrl);
         $client->setConfig(
-            array(
+            [
                 'useragent' => $this->_getUserAgent(),
                 'timeout'      => 20
-            )
+            ]
         );
         $client->setParameterGet($query);
         $response = $client->request('GET');
@@ -178,14 +178,14 @@ class OaipmhHarvester_Request
             libxml_use_internal_errors(true);
             $iter = simplexml_load_string($response->getBody());
             if ($iter === false) {
-                $errors = array();
+                $errors = [];
                 foreach(libxml_get_errors() as $error) {
-                    $errors[] = trim($error->message) . ' on line ' 
-                              . $error->line . ', column ' 
+                    $errors[] = trim($error->message) . ' on line '
+                              . $error->line . ', column '
                               . $error->column;
                 }
                 _log(
-                    "[OaipmhHarvester] Could not parse XML: " 
+                    "[OaipmhHarvester] Could not parse XML: "
                     . $response->getBody()
                 );
                 $errStr = join("\n", $errors);
@@ -198,8 +198,8 @@ class OaipmhHarvester_Request
             }
             return $iter;
         } else {
-            throw new Zend_Http_Client_Exception("Invalid URL (" 
-                . $response->getStatus() . " " . $response->getMessage() 
+            throw new Zend_Http_Client_Exception("Invalid URL ("
+                . $response->getStatus() . " " . $response->getMessage()
                 . ").");
         }
     }

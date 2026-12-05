@@ -10,7 +10,7 @@ class OaipmhHarvester_Job extends Omeka_Job_AbstractJob
     public function perform()
     {
         if ($memoryLimit = oaipmh_harvester_config('memoryLimit')) {
-            ini_set('memory_limit', $memoryLimit); 
+            ini_set('memory_limit', $memoryLimit);
         }
         // Set the set.
         $harvest = $this->_db->getTable('OaipmhHarvester_Harvest')
@@ -20,7 +20,7 @@ class OaipmhHarvester_Job extends Omeka_Job_AbstractJob
                 "Harvest with id = '$this->_harvestId' does not exist.");
         }
 
-        // Resent jobs can remain queued after all the items themselves have 
+        // Resent jobs can remain queued after all the items themselves have
         // been deleted. Skip if that's the case.
         if ($harvest->status == OaipmhHarvester_Harvest::STATUS_DELETED) {
             _log("Queued harvest with ID = {$harvest->id} was deleted prior "

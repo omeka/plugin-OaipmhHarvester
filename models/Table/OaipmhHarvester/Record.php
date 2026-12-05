@@ -25,9 +25,9 @@ class Table_OaipmhHarvester_Record extends Omeka_Db_Table
         $tableAlias = $this->getTableAlias();
         $select = $this->getSelect();
         $select->where("$tableAlias.harvest_id = ?");
-        return $this->fetchObjects($select, array($harvestId));
+        return $this->fetchObjects($select, [$harvestId]);
     }
-    
+
     /**
      * Return records by OAI-PMH identifier.
      * 
@@ -39,9 +39,9 @@ class Table_OaipmhHarvester_Record extends Omeka_Db_Table
         $tableAlias = $this->getTableAlias();
         $select = $this->getSelect();
         $select->where("$tableAlias.identifier = ?");
-        return $this->fetchObjects($select, array($identifier));
+        return $this->fetchObjects($select, [$identifier]);
     }
-    
+
     /**
      * Return records by item ID.
      * 
@@ -53,18 +53,18 @@ class Table_OaipmhHarvester_Record extends Omeka_Db_Table
         $tableAlias = $this->getTableAlias();
         $select = $this->getSelect();
         $select->where("$tableAlias.item_id = ?");
-        return $this->fetchObject($select, array($itemId));
+        return $this->fetchObject($select, [$itemId]);
     }
 
     public function applySearchFilters($select, $params)
     {
         $tableAlias = $this->getTableAlias();
         $harvestTableAlias = $this->_db->getTable('OaipmhHarvester_Harvest')->getTableAlias();
-        $harvestKeys = array(
+        $harvestKeys = [
             'base_url',
             'set_spec',
             'metadata_prefix',
-        );
+        ];
         if (array_intersect($harvestKeys, array_keys($params))) {
             $this->_join($select, 'Harvest');
             foreach ($harvestKeys as $key) {
@@ -91,9 +91,9 @@ class Table_OaipmhHarvester_Record extends Omeka_Db_Table
         switch ($tableName) {
             case 'Harvest':
                 $select->joinInner(
-                    array($harvestTableAlias => $harvestTable->getTableName()),
+                    [$harvestTableAlias => $harvestTable->getTableName()],
                     "$harvestTableAlias.id = $tableAlias.harvest_id",
-                    array()
+                    []
                 );
                 break;
             default:

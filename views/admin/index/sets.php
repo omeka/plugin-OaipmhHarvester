@@ -1,15 +1,5 @@
 <?php
-/**
- * Admin sets view.
- * 
- * @package OaipmhHarvester
- * @subpackage Views
- * @copyright Copyright (c) 2009-2011 Roy Rosenzweig Center for History and New Media
- * @license http://www.gnu.org/licenses/gpl-3.0.txt
- */
-$head = array('body_class' => 'oaipmh-harvester content', 
-              'title'      => 'OAI-PMH Harvester | Harvest');
-echo head($head);
+echo head(['title' => 'OAI-PMH Harvester | Harvest', 'body_class' => 'oaipmh-harvester content']);
 ?>
 <div id="primary">
     <?php echo flash(); ?>
@@ -40,8 +30,8 @@ echo head($head);
         </thead>
         <tbody>
     <?php foreach ($this->sets as $set): ?>
-    <?php 
-    if ($set->setDescription 
+    <?php
+    if ($set->setDescription
         && ($dcWrapper = $set->setDescription->children('oai_dc', true))
         && ($descWrapper = $dcWrapper->children('dc', true))
     ):
@@ -85,4 +75,4 @@ echo head($head);
     </div>
     <?php endif; ?>
 </div>
-<?php echo foot(); ?>
+<?php echo foot();

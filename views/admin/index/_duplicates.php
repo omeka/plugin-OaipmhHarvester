@@ -5,7 +5,7 @@
     <li>
     <?php echo link_to_item(
             'Item #' . $item->id,
-            array(),
+            [],
             'show',
             $item
         ); ?>

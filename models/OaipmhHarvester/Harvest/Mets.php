@@ -29,28 +29,28 @@ class OaipmhHarvester_Harvest_Mets extends OaipmhHarvester_Harvest_Abstract
 
     /** XML namespace for unqualified Dublin Core */
     const DUBLIN_CORE_NAMESPACE = 'http://purl.org/dc/elements/1.1/';
-    
+
     const XLINK_NAMESPACE = 'http://www.w3.org/1999/xlink';
-    
+
     protected $_collection;
-    
+
      protected function _beforeHarvest()
     {
         $harvest = $this->_getHarvest();
-   
-        $collectionMetadata = array(
-            'metadata' => array(
+
+        $collectionMetadata = [
+            'metadata' => [
                 'public' => $this->getOption('public'),
                 'featured' => $this->getOption('featured'),
-            ),);
+            ],];
         $collectionMetadata['elementTexts']['Dublin Core']['Title'][]
-            = array('text' => (string) $harvest->set_name, 'html' => false); 
+            = ['text' => (string) $harvest->set_name, 'html' => false];
         $collectionMetadata['elementTexts']['Dublin Core']['Description'][]
-            = array('text' => (string) $harvest->set_Description, 'html' => false); 
-        
+            = ['text' => (string) $harvest->set_Description, 'html' => false];
+
         $this->_collection = $this->_insertCollection($collectionMetadata);
     }
-    
+
     /**
      * Harvest one record.
      *
@@ -59,43 +59,43 @@ class OaipmhHarvester_Harvest_Mets extends OaipmhHarvester_Harvest_Abstract
      */
     protected function _harvestRecord($record)
     {
-        $itemMetadata = array(
-            'collection_id' => $this->_collection->id, 
-            'public'        => $this->getOption('public'), 
+        $itemMetadata = [
+            'collection_id' => $this->_collection->id,
+            'public'        => $this->getOption('public'),
             'featured'      => $this->getOption('featured'),
-        );
-        
-       
+        ];
+
+
         $map = $this->_getMap($record);
         $dmdSection = $this->_dmdSecToArray($record);
         if(empty($map)){
             $elementTexts = $dmdSection;
         } else {
             $elementTexts = $dmdSection[$map['itemId']];
-        }       
-        
-        $fileMetadata = array();
+        }
+
+        $fileMetadata = [];
         $recordMetadata = $record->metadata;
         $recordMetadata->registerXpathNamespace('mets', self::METS_NAMESPACE);
         $files = $recordMetadata->xpath('mets:mets/mets:fileSec/mets:fileGrp/mets:file');
         foreach($files as $fl){
             $dmdId = $fl->attributes();
             $file = $fl->FLocat->attributes(self::XLINK_NAMESPACE);
-            
-            $fileMetadata['files'][] = array(
+
+            $fileMetadata['files'][] = [
                 'Upload' => null,
                 'Url' => (string) $file['href'],
                 'source' => (string) $file['href'],
                 //'name'   => (string) $file['title'],
-                'metadata' => (isset($dmdId['DMDID']) ? $dmdSection[(string) $dmdId['DMDID']] : array()),
-            );
+                'metadata' => (isset($dmdId['DMDID']) ? $dmdSection[(string) $dmdId['DMDID']] : []),
+            ];
         }
-        
-        return array('itemMetadata' => $itemMetadata,
+
+        return ['itemMetadata' => $itemMetadata,
                      'elementTexts' => $elementTexts,
-                     'fileMetadata' => $fileMetadata);
+                     'fileMetadata' => $fileMetadata];
     }
-    
+
     /**
      * 
      * Convenience function that returns the xml structMap
@@ -115,13 +115,13 @@ class OaipmhHarvester_Harvest_Mets extends OaipmhHarvester_Harvest_Abstract
                 ->mets
                 ->structMap
                 ->div;
-        
+
         $map = null;
         if(isset($structMap['DMDID'])){
             $map['itemId'] = (string)$structMap['DMDID'];
-            
+
             $fileCount = count($structMap->fptr);
-            
+
             $map['files'] = null;
             if($fileCount != 0){
                 foreach($structMap->fptr as $fileId){
@@ -129,8 +129,8 @@ class OaipmhHarvester_Harvest_Mets extends OaipmhHarvester_Harvest_Abstract
                 }
             }
         }
-        
-        
+
+
         return $map;
     }
     /**
@@ -149,19 +149,19 @@ class OaipmhHarvester_Harvest_Mets extends OaipmhHarvester_Harvest_Abstract
                     ->mdWrap
                     ->xmlData
                     ->children(self::DUBLIN_CORE_NAMESPACE);
-            $elementTexts = array();
-            $elements = array('contributor', 'coverage', 'creator', 
-                          'date', 'description', 'format', 
-                          'identifier', 'language', 'publisher', 
-                          'relation', 'rights', 'source', 
-                          'subject', 'title', 'type');
-             
+            $elementTexts = [];
+            $elements = ['contributor', 'coverage', 'creator',
+                          'date', 'description', 'format',
+                          'identifier', 'language', 'publisher',
+                          'relation', 'rights', 'source',
+                          'subject', 'title', 'type'];
+
             foreach($elements as $element){
                 if(isset($dcMetadata->$element)){
                     foreach($dcMetadata->$element as $rawText){
                          $text = trim($rawText);
                          $elementTexts['Dublin Core'][ucwords($element)][]
-                                 = array('text'=> (string) $text, 'html' => false);
+                                 = ['text'=> (string) $text, 'html' => false];
                     }
                 }
             }
@@ -171,7 +171,7 @@ class OaipmhHarvester_Harvest_Mets extends OaipmhHarvester_Harvest_Abstract
                 $meta[(string)$k->attributes()] = $elementTexts;
             }
         }
-        
+
         return $meta;
     }
 }

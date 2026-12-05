@@ -3,11 +3,6 @@
 class OaipmhHarvester_Request
 {
     /**
-     * OAI-PMH error code for a repository with no set hierarchy
-     */
-    const ERROR_CODE_NO_SET_HIERARCHY = 'noSetHierarchy';
-
-    /**
      * @var string
      */
     private $_baseUrl;
@@ -107,6 +102,7 @@ class OaipmhHarvester_Request
         }
 
         $retVal = [];
+        $sets = [];
         try {
             $xml = $this->_makeRequest($query);
 
@@ -115,11 +111,6 @@ class OaipmhHarvester_Request
             // http://solarphysics.livingreviews.org/register/oai
             if ($error = $this->_getError($xml)) {
                 $retVal['error'] = $error;
-                if ($error['code'] ==
-                        OaipmhHarvester_Request::ERROR_CODE_NO_SET_HIERARCHY
-                ) {
-                    $sets = [];
-                }
             } else {
                 $sets = $xml->ListSets->set;
             }
@@ -129,7 +120,6 @@ class OaipmhHarvester_Request
         } catch(Exception $e) {
             // If we're here, the provider didn't even respond with valid XML.
             // Try to continue with no sets.
-            $sets = [];
         }
 
         $retVal['sets'] = $sets;
